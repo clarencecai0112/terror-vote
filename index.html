@@ -150,186 +150,106 @@
 <script>
 (function() {
   'use strict';
-
   var app = document.getElementById('app');
   var toastEl = document.getElementById('toast');
 
-  var BIN_ID = '6a5ca0a2f5f4af5e29a36ebd';
-  var API_KEY = '$2a$10$8eH3PaSxV1sxlgn02L5I6u76LgNlb4bc1gYxoyvfGL8Z/EEdaB7WS';
-  var API_URL = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
-
-  var CANDIDATES = [
-    { name: '高山', img: 'images/gaoshan.jpg',  tag: '乐子' },
-    { name: '才抗', img: 'images/caikang.jpg',  tag: '最强大最无敌最恐怖' },
-    { name: '发个', img: 'images/fage.jpg',     tag: '乐子' },
-    { name: '棚子', img: 'images/pengzi.jpg',   tag: '乐子' },
-    { name: '博人', img: 'images/boren.jpg',    tag: '乐子' },
-    { name: '瑞瑞', img: 'images/ruirui.jpg',   tag: '乐子' },
-    { name: '郭人', img: 'images/guoren.jpg',   tag: '乐子' },
-    { name: '家人', img: 'images/jiaren.jpg',   tag: '乐子' }
+  // 8 人 — 不做任何网络请求，直接渲染
+  var VOTES = [0,0,0,0,0,0,0,0];
+  var PEOPLE = [
+    { name:'高山', img:'images/gaoshan.jpg', tag:'乐子' },
+    { name:'才抗', img:'images/caikang.jpg', tag:'最强大最无敌最恐怖' },
+    { name:'发个', img:'images/fage.jpg',    tag:'乐子' },
+    { name:'棚子', img:'images/pengzi.jpg',  tag:'乐子' },
+    { name:'博人', img:'images/boren.jpg',   tag:'乐子' },
+    { name:'瑞瑞', img:'images/ruirui.jpg',  tag:'乐子' },
+    { name:'郭人', img:'images/guoren.jpg',  tag:'乐子' },
+    { name:'家人', img:'images/jiaren.jpg',  tag:'乐子' }
   ];
 
-  var pollData = null;
+  // 从 localStorage 加载
+  try { var saved = JSON.parse(localStorage.getItem('wt_votes') || '[0,0,0,0,0,0,0,0]'); for(var i=0;i<8;i++) VOTES[i]=saved[i]||0; } catch(e){}
+  function save() { localStorage.setItem('wt_votes', JSON.stringify(VOTES)); }
 
-  function seedPoll() {
-    var opts = [];
-    for (var i = 0; i < CANDIDATES.length; i++) {
-      opts.push({ id: 'opt-' + i, text: CANDIDATES[i].name, img: CANDIDATES[i].img, tag: CANDIDATES[i].tag, votes: 0 });
-    }
-    return { id: 'wutong-horror', title: '谁是深圳最恐怖的人', options: opts, totalVotes: 0 };
-  }
-
-  function apiGet(cb) {
-    var xhr = new XMLHttpRequest();
-    xhr.open('GET', API_URL + '/latest', true);
-    xhr.setRequestHeader('X-Master-Key', API_KEY);
-    xhr.onload = function() {
-      if (xhr.status === 200) { try { var d = JSON.parse(xhr.responseText); cb(null, d.record); } catch(e) { cb(e); } }
-      else if (xhr.status === 404) { cb(null, null); }
-      else { cb(new Error('GET ' + xhr.status)); }
-    };
-    xhr.onerror = function() { cb(new Error('NET')); };
-    xhr.send();
-  }
-
-  function apiPut(data, cb) {
-    var xhr = new XMLHttpRequest();
-    xhr.open('PUT', API_URL, true);
-    xhr.setRequestHeader('X-Master-Key', API_KEY);
-    xhr.setRequestHeader('Content-Type', 'application/json');
-    xhr.setRequestHeader('X-Bin-Versioning', 'false');
-    xhr.onload = function() {
-      if (xhr.status === 200) { try { var d = JSON.parse(xhr.responseText); cb(null, d.record); } catch(e) { cb(e); } }
-      else { cb(new Error('PUT ' + xhr.status)); }
-    };
-    xhr.onerror = function() { cb(new Error('NET')); };
-    xhr.send(JSON.stringify(data));
-  }
-
-  function fetchPoll(cb) {
-    apiGet(function(err, data) {
-      if (!err && data && data.options && data.options.length > 0) { pollData = data; cb(); }
-      else { pollData = seedPoll(); apiPut(pollData, function() { cb(); }); }
-    });
-  }
-
-  function saveVote(optionId, cb) {
-    apiGet(function(err, data) {
-      var poll = (!err && data && data.options) ? data : seedPoll();
-      for (var i = 0; i < poll.options.length; i++) {
-        if (poll.options[i].id === optionId) { poll.options[i].votes = (poll.options[i].votes || 0) + 1; break; }
-      }
-      poll.totalVotes = (poll.totalVotes || 0) + 1;
-      apiPut(poll, function(putErr, saved) {
-        if (!putErr && saved) { pollData = saved; cb(true); } else { cb(false); }
-      });
-    });
-  }
-
-  var toastTimer;
   function showToast(msg) {
-    clearTimeout(toastTimer);
+    clearTimeout(showToast._t);
     toastEl.textContent = msg; toastEl.classList.add('show');
-    toastTimer = setTimeout(function() { toastEl.classList.remove('show'); }, 2200);
+    showToast._t = setTimeout(function() { toastEl.classList.remove('show'); }, 2000);
   }
-  function escHtml(str) {
-    var div = document.createElement('div');
-    div.appendChild(document.createTextNode(str));
-    return div.innerHTML;
-  }
+  function h(s) { var d=document.createElement('div'); d.appendChild(document.createTextNode(s)); return d.innerHTML; }
 
   function render() {
-    var poll = pollData || seedPoll();
-    var actualTotal = 0, maxVotes = 0;
-    for (var i = 0; i < poll.options.length; i++) {
-      actualTotal += poll.options[i].votes || 0;
-      if (poll.options[i].votes > maxVotes) maxVotes = poll.options[i].votes;
-    }
+    var total = 0, max = 0;
+    for (var i=0;i<8;i++) { total+=VOTES[i]; if(VOTES[i]>max) max=VOTES[i]; }
 
     var html = ''
-      + '<div class="hero">'
-      +   '<div class="badge">☠ 深圳梧桐山 · 恐怖降临 ☠</div>'
-      +   '<h1>谁是深圳<br>最恐怖的人</h1>'
-      +   '<p class="subtitle">—— 投出你颤抖的一票，选出梧桐山至暗之王 ——</p>'
-      + '</div>'
-      + '<div class="main-card">';
+      +'<div class="hero">'
+      +'<div class="badge">☠ 深圳梧桐山 · 恐怖降临 ☠</div>'
+      +'<h1>谁是深圳<br>最恐怖的人</h1>'
+      +'<p class="subtitle">—— 投出你颤抖的一票，选出梧桐山至暗之王 ——</p>'
+      +'</div>'
+      +'<div class="main-card">';
 
-    if (actualTotal > 0) {
-      html += '<div class="stats-row"><span class="total">🩸 <strong>' + actualTotal + '</strong> 个灵魂献上恐惧</span><span style="color:#6a5050;font-size:12px">点击卡片投票 · 可反复投</span></div>';
+    if(total>0) {
+      html += '<div class="stats-row"><span class="total">🩸 <strong>'+total+'</strong> 份恐惧</span></div>';
     }
 
     html += '<p class="vote-hint">⚠ 选择你最恐惧的存在 ⚠</p>';
-    html += '<form id="voteForm"><div class="options-grid">';
-    for (var i = 0; i < poll.options.length; i++) {
-      var opt = poll.options[i], votes = opt.votes || 0;
-      var pct = actualTotal > 0 ? Math.round(votes / actualTotal * 100) : 0;
-      var barWidth = maxVotes > 0 ? Math.round(votes / maxVotes * 100) : 0;
-      var isLeader = votes > 0 && votes === maxVotes && maxVotes > 0;
+    html += '<form id="vf"><div class="options-grid">';
 
-      html += '<label class="option-card" data-opt="' + opt.id + '">'
-        + '<input type="radio" name="vote" value="' + opt.id + '">'
-        + '<div class="opt-cover-wrapper">'
-        +   '<img class="opt-cover" src="' + (opt.img || '') + '" alt="' + escHtml(opt.text) + '" loading="lazy"'
-        +     ' onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">'
-        +   '<div class="opt-cover-placeholder" style="display:none">💀</div>'
-        + '</div>'
-        + '<div class="opt-body">'
-        +   '<span class="opt-name" style="text-align:center">' + (isLeader ? '💀 ' : '') + escHtml(opt.text) + (isLeader ? ' 💀' : '') + '</span>'
-        +   '<div style="text-align:center"><span class="opt-tag">' + escHtml(opt.tag || '') + '</span>' + (isLeader ? '<span class="leader-badge-inline">至暗之王</span>' : '') + '</div>'
-        +   (actualTotal > 0 ? '<div class="progress-wrap"><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + barWidth + '%"></div></div><div class="vote-count"><strong>' + votes + '</strong> 票 · ' + pct + '%</div></div>' : '')
-        + '</div>'
-        + '</label>';
+    for(var i=0;i<8;i++) {
+      var p=PEOPLE[i], v=VOTES[i];
+      var pct = total>0 ? Math.round(v/total*100) : 0;
+      var bw = max>0 ? Math.round(v/max*100) : 0;
+      var leader = v>0 && v===max && max>0;
+
+      html += ''
+        +'<label class="option-card" data-i="'+i+'">'
+        +'<input type="radio" name="vote" value="'+i+'">'
+        +'<div class="opt-cover-wrapper">'
+        +'<img class="opt-cover" src="'+p.img+'" alt="'+h(p.name)+'" loading="lazy"'
+        +' onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">'
+        +'<div class="opt-cover-placeholder" style="display:none">💀</div>'
+        +'</div>'
+        +'<div class="opt-body">'
+        +'<span class="opt-name" style="text-align:center">'+(leader?'💀 ':'')+h(p.name)+(leader?' 💀':'')+'</span>'
+        +'<div style="text-align:center"><span class="opt-tag">'+h(p.tag)+'</span>'+(leader?'<span class="leader-badge-inline">至暗之王</span>':'')+'</div>'
+        +(total>0?'<div class="progress-wrap"><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:'+bw+'%"></div></div><div class="vote-count"><strong>'+v+'</strong> 票 · '+pct+'%</div></div>':'')
+        +'</div></label>';
     }
-    html += '</div>';
-    html += '<button type="submit" class="btn btn-primary" id="voteSubmitBtn" disabled>🩸 投出这恐怖的一票</button></form>';
-    html += '<button class="btn btn-outline" onclick="window._sharePoll()">🕯 召唤更多灵魂来投票</button>';
-    html += '</div>';
-    app.innerHTML = html;
-    bindVoteForm();
-  }
 
-  function bindVoteForm() {
-    var radioBtns = document.querySelectorAll('input[name="vote"]');
-    var submitBtn = document.getElementById('voteSubmitBtn');
-    var selectedOpt = null;
-    for (var r = 0; r < radioBtns.length; r++) {
-      radioBtns[r].addEventListener('change', function() {
-        selectedOpt = this.value; submitBtn.disabled = false;
-        var cards = document.querySelectorAll('.option-card');
-        for (var c = 0; c < cards.length; c++) cards[c].classList.remove('selected');
+    html += '</div><button type="submit" class="btn btn-primary" id="vbtn" disabled>🩸 投出这恐怖的一票</button></form>';
+    html += '<button class="btn btn-outline" onclick="window._share()">🕯 分享链接</button>';
+    html += '</div>';
+
+    app.innerHTML = html;
+
+    // bind
+    var sel = null, btn = document.getElementById('vbtn');
+    document.querySelectorAll('input[name="vote"]').forEach(function(r){
+      r.addEventListener('change', function() { sel=+this.value; btn.disabled=false;
+        document.querySelectorAll('.option-card').forEach(function(c){c.classList.remove('selected')});
         this.closest('.option-card').classList.add('selected');
       });
-    }
-    var cards = document.querySelectorAll('.option-card');
-    for (var c = 0; c < cards.length; c++) {
-      cards[c].addEventListener('click', function(e) {
-        if (e.target.tagName === 'INPUT') return;
-        var radio = this.querySelector('input[type="radio"]');
-        radio.checked = true; radio.dispatchEvent(new Event('change'));
-      });
-    }
-    document.getElementById('voteForm').addEventListener('submit', function(e) {
+    });
+    document.querySelectorAll('.option-card').forEach(function(c){
+      c.addEventListener('click', function(e) { if(e.target.tagName==='INPUT')return; this.querySelector('input[type=radio]').click(); });
+    });
+    document.getElementById('vf').addEventListener('submit', function(e) {
       e.preventDefault();
-      if (!selectedOpt) return;
-      submitBtn.disabled = true; submitBtn.textContent = '🩸 云端同步中...';
-      saveVote(selectedOpt, function(success) {
-        if (success) { showToast('🩸 恐惧已记入云端！'); render(); }
-        else { showToast('⚠ 网络错误，请重试'); submitBtn.disabled = false; submitBtn.textContent = '🩸 投出这恐怖的一票'; }
-      });
+      if(sel===null) return;
+      VOTES[sel]++; save();
+      showToast('🩸 恐惧已记录！');
+      render();
     });
   }
 
-  window._sharePoll = function() {
+  window._share = function() {
     var url = 'https://clarencecai0112.github.io/terror-vote/';
-    if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function() { showToast('🕯 链接已复制！'); }); }
-    else { var ta = document.createElement('textarea'); ta.value = url; ta.style.cssText = 'position:fixed;left:-9999px;'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('🕯 链接已复制！'); }
+    if(navigator.clipboard) { navigator.clipboard.writeText(url).then(function(){showToast('🕯 链接已复制！')}); }
+    else { var t=document.createElement('textarea');t.value=url;t.style.cssText='position:fixed;left:-9999px';document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);showToast('🕯 链接已复制！'); }
   };
 
-  function boot() {
-    app.innerHTML = '<div class="main-card" style="text-align:center;padding:80px 20px"><p style="color:#8a7070;font-size:16px;letter-spacing:2px">🩸 正在从云端加载...</p></div>';
-    fetchPoll(function() { render(); });
-  }
-  boot();
+  render();
 })();
 </script>
 </body>
