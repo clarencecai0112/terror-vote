@@ -6,280 +6,140 @@
 <title>谁是深圳最恐怖的人</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   body {
     font-family: 'PingFang SC', 'Microsoft YaHei', 'SimHei', sans-serif;
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 30px 20px 60px;
-    position: relative;
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 30px 20px 60px; position: relative;
     background:
       linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(20,0,0,0.7) 30%, rgba(10,0,15,0.8) 60%, rgba(0,0,0,0.9) 100%),
       url('images/bg.jpg');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-color: #0a0a0a;
+    background-size: cover; background-position: center;
+    background-attachment: fixed; background-color: #0a0a0a;
   }
-
   body::before {
-    content: '';
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    pointer-events: none; z-index: 0;
+    content:''; position:fixed; top:0; left:0; right:0; bottom:0; pointer-events:none; z-index:0;
     background:
       radial-gradient(ellipse 120% 8% at 15% 70%, rgba(80,0,0,0.25) 0%, transparent 50%),
       radial-gradient(ellipse 100% 6% at 75% 75%, rgba(60,0,0,0.2) 0%, transparent 50%),
-      radial-gradient(ellipse 150% 10% at 50% 80%, rgba(40,0,20,0.3) 0%, transparent 55%),
-      radial-gradient(ellipse 80% 5% at 40% 85%, rgba(60,0,0,0.15) 0%, transparent 50%);
+      radial-gradient(ellipse 150% 10% at 50% 80%, rgba(40,0,20,0.3) 0%, transparent 55%);
     animation: fog 8s ease-in-out infinite alternate;
   }
-  @keyframes fog {
-    0%   { opacity: 0.6; transform: translateX(-5px); }
-    50%  { opacity: 0.9; }
-    100% { opacity: 0.5; transform: translateX(5px); }
-  }
-
+  @keyframes fog { 0%{opacity:.6;transform:translateX(-5px)} 50%{opacity:.9} 100%{opacity:.5;transform:translateX(5px)} }
   body::after {
-    content: '';
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    pointer-events: none; z-index: 0;
+    content:''; position:fixed; top:0; left:0; right:0; bottom:0; pointer-events:none; z-index:0;
     background: radial-gradient(circle 400px at 50% 20%, rgba(180,20,20,0.12) 0%, transparent 70%);
   }
+  .app { width:100%; max-width:720px; position:relative; z-index:1; }
 
-  .app { width: 100%; max-width: 720px; position: relative; z-index: 1; }
-
-  /* HERO */
-  .hero { text-align: center; margin-bottom: 28px; padding: 30px 0 10px; }
+  .hero { text-align:center; margin-bottom:28px; padding:30px 0 10px; }
   .hero .badge {
-    display: inline-block;
-    background: rgba(20,0,0,0.7);
-    border: 1px solid rgba(180,30,30,0.5);
-    color: #c41e1e;
-    font-size: 13px; font-weight: 700;
-    padding: 6px 20px; border-radius: 3px;
-    letter-spacing: 4px; margin-bottom: 18px;
-    animation: badgePulse 3s ease-in-out infinite;
+    display:inline-block; background:rgba(20,0,0,0.7); border:1px solid rgba(180,30,30,0.5);
+    color:#c41e1e; font-size:13px; font-weight:700; padding:6px 20px; border-radius:3px;
+    letter-spacing:4px; margin-bottom:18px; animation:badgePulse 3s ease-in-out infinite;
   }
   @keyframes badgePulse {
-    0%, 100% { border-color: rgba(180,30,30,0.4); text-shadow: 0 0 5px rgba(200,0,0,0.3); }
-    50%      { border-color: rgba(220,40,40,0.7); text-shadow: 0 0 12px rgba(255,0,0,0.5); }
+    0%,100%{border-color:rgba(180,30,30,0.4);text-shadow:0 0 5px rgba(200,0,0,0.3)}
+    50%{border-color:rgba(220,40,40,0.7);text-shadow:0 0 12px rgba(255,0,0,0.5)}
   }
   .hero h1 {
-    font-size: 42px; font-weight: 900;
-    color: #8B0000; letter-spacing: 6px; line-height: 1.4;
-    text-shadow:
-      0 0 20px rgba(180,0,0,0.6),
-      0 0 60px rgba(100,0,0,0.4),
-      0 2px 4px rgba(0,0,0,0.8);
-    position: relative; display: inline-block;
+    font-size:42px; font-weight:900; color:#8B0000; letter-spacing:6px; line-height:1.4;
+    text-shadow:0 0 20px rgba(180,0,0,0.6),0 0 60px rgba(100,0,0,0.4),0 2px 4px rgba(0,0,0,0.8);
+    position:relative; display:inline-block;
   }
   .hero h1::after {
-    content: '';
-    position: absolute; bottom: -6px; left: 10%; right: 10%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, #8B0000, #c41e1e, #8B0000, transparent);
-    animation: titleLine 2s ease-in-out infinite alternate;
+    content:''; position:absolute; bottom:-6px; left:10%; right:10%; height:2px;
+    background:linear-gradient(90deg,transparent,#8B0000,#c41e1e,#8B0000,transparent);
+    animation:titleLine 2s ease-in-out infinite alternate;
   }
-  @keyframes titleLine {
-    0%   { opacity: 0.4; transform: scaleX(0.8); }
-    100% { opacity: 1;   transform: scaleX(1); }
-  }
-  .hero .subtitle {
-    color: rgba(200,180,180,0.8); font-size: 14px;
-    margin-top: 14px; letter-spacing: 3px;
-    text-shadow: 0 0 8px rgba(0,0,0,0.8);
-  }
+  @keyframes titleLine { 0%{opacity:.4;transform:scaleX(.8)} 100%{opacity:1;transform:scaleX(1)} }
+  .hero .subtitle { color:rgba(200,180,180,0.8); font-size:14px; margin-top:14px; letter-spacing:3px; text-shadow:0 0 8px rgba(0,0,0,0.8); }
 
-  /* MAIN CARD */
   .main-card {
-    background: rgba(10,5,8,0.85);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(80,20,20,0.4);
-    border-radius: 8px;
-    padding: 28px 24px;
-    box-shadow:
-      0 0 60px rgba(100,0,0,0.15),
-      0 8px 32px rgba(0,0,0,0.6),
-      inset 0 1px 0 rgba(255,255,255,0.02);
+    background:rgba(10,5,8,0.85); backdrop-filter:blur(12px);
+    border:1px solid rgba(80,20,20,0.4); border-radius:8px; padding:28px 24px;
+    box-shadow:0 0 60px rgba(100,0,0,0.15),0 8px 32px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.02);
   }
-
-  /* STATS ROW */
   .stats-row {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 18px; padding-bottom: 14px;
-    border-bottom: 1px solid rgba(80,20,20,0.3);
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid rgba(80,20,20,0.3);
   }
-  .stats-row .total { color: #8a7070; font-size: 13px; letter-spacing: 1px; }
-  .stats-row .total strong { color: #c41e1e; font-size: 16px; }
+  .stats-row .total { color:#8a7070; font-size:13px; letter-spacing:1px; }
+  .stats-row .total strong { color:#c41e1e; font-size:16px; }
 
-  /* OPTIONS GRID */
-  .options-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-    margin-bottom: 24px;
-  }
+  .options-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-bottom:24px; }
 
   .option-card {
-    position: relative;
-    background: rgba(15,8,10,0.9);
-    border: 3px solid #2a1515;
-    border-radius: 6px;
-    overflow: hidden;
-    cursor: pointer;
-    transition: all 0.25s ease;
-    user-select: none;
+    position:relative; background:rgba(15,8,10,0.9); border:3px solid #2a1515;
+    border-radius:6px; overflow:hidden; cursor:pointer; transition:all .25s ease; user-select:none;
   }
-  .option-card:hover {
-    border-color: #6B2020;
-    transform: translateY(-3px);
-    box-shadow: 0 0 25px rgba(180,20,20,0.25), 0 6px 20px rgba(0,0,0,0.5);
-  }
+  .option-card:hover { border-color:#6B2020; transform:translateY(-3px); box-shadow:0 0 25px rgba(180,20,20,0.25),0 6px 20px rgba(0,0,0,0.5); }
   .option-card.selected {
-    border-color: #c41e1e !important;
-    box-shadow:
-      0 0 35px rgba(200,20,20,0.4),
-      0 0 80px rgba(150,0,0,0.2),
-      0 6px 20px rgba(0,0,0,0.5);
-    animation: selectedGlow 1.5s ease-in-out infinite;
+    border-color:#c41e1e!important;
+    box-shadow:0 0 35px rgba(200,20,20,0.4),0 0 80px rgba(150,0,0,0.2),0 6px 20px rgba(0,0,0,0.5);
+    animation:selectedGlow 1.5s ease-in-out infinite;
   }
   @keyframes selectedGlow {
-    0%, 100% { box-shadow: 0 0 25px rgba(200,20,20,0.3), 0 6px 20px rgba(0,0,0,0.5); }
-    50%      { box-shadow: 0 0 45px rgba(255,30,30,0.5), 0 6px 20px rgba(0,0,0,0.5); }
+    0%,100%{box-shadow:0 0 25px rgba(200,20,20,0.3),0 6px 20px rgba(0,0,0,0.5)}
+    50%{box-shadow:0 0 45px rgba(255,30,30,0.5),0 6px 20px rgba(0,0,0,0.5)}
   }
-  .option-card input[type="radio"] {
-    position: absolute; opacity: 0; pointer-events: none;
-  }
-
-  /* COVER IMAGE */
-  .opt-cover {
-    width: 100%; height: 160px; object-fit: cover; display: block;
-  }
-  .opt-cover-wrapper {
-    position: relative; overflow: hidden;
-  }
+  .option-card input[type="radio"] { position:absolute; opacity:0; pointer-events:none; }
+  .opt-cover { width:100%; height:160px; object-fit:cover; display:block; }
+  .opt-cover-wrapper { position:relative; overflow:hidden; }
   .opt-cover-wrapper::after {
-    content: '';
-    position: absolute; bottom: 0; left: 0; right: 0;
-    height: 40px;
-    background: linear-gradient(0deg, rgba(15,8,10,1) 0%, transparent 100%);
-    pointer-events: none;
+    content:''; position:absolute; bottom:0; left:0; right:0; height:40px;
+    background:linear-gradient(0deg,rgba(15,8,10,1),transparent); pointer-events:none;
   }
   .opt-cover-placeholder {
-    width: 100%; height: 160px;
-    display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #1a0808 0%, #0d0510 50%, #100808 100%);
-    font-size: 60px;
+    width:100%; height:160px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,#1a0808,#0d0510,#100808); font-size:60px;
   }
+  .opt-body { padding:12px 12px 16px; position:relative; z-index:1; }
+  .opt-name { font-size:17px; font-weight:800; color:#d4c5c5; letter-spacing:2px; display:block; text-align:center; }
+  .opt-tag { display:inline-block; font-size:10px; color:#8B0000; border:1px solid #4a1010; padding:1px 8px; margin-top:4px; letter-spacing:1px; }
+  .leader-badge-inline { font-size:10px; color:#c41e1e; letter-spacing:1px; margin-left:6px; font-weight:600; }
+  .progress-wrap { margin-top:10px; }
+  .progress-bar-bg { height:7px; background:#1a1010; border-radius:4px; overflow:hidden; margin-bottom:4px; }
+  .progress-bar-fill { height:100%; border-radius:4px; transition:width .6s ease; background:linear-gradient(90deg,#5c0000,#a01010); }
+  .vote-count { font-size:12px; color:#8a7070; text-align:right; }
+  .vote-count strong { color:#d4c5c5; }
 
-  /* INFO AREA (name + tag + progress bar) */
-  .opt-body {
-    padding: 12px 12px 16px; position: relative; z-index: 1;
-  }
-  .opt-name {
-    font-size: 17px; font-weight: 800; color: #d4c5c5;
-    letter-spacing: 2px; display: block; text-align: center;
-  }
-  .opt-tag {
-    display: inline-block; font-size: 10px;
-    color: #8B0000; border: 1px solid #4a1010;
-    padding: 1px 8px; margin-top: 4px;
-    letter-spacing: 1px;
-  }
-
-  /* PROGRESS BAR (inside card, always visible when has votes) */
-  .progress-wrap {
-    margin-top: 10px;
-  }
-  .progress-bar-bg {
-    height: 7px; background: #1a1010; border-radius: 4px; overflow: hidden;
-    margin-bottom: 4px;
-  }
-  .progress-bar-fill {
-    height: 100%; border-radius: 4px; transition: width 0.6s ease;
-    background: linear-gradient(90deg, #5c0000, #a01010);
-  }
-  .vote-count {
-    font-size: 12px; color: #8a7070; text-align: right;
-  }
-  .vote-count strong { color: #d4c5c5; }
-  .leader-badge-inline {
-    font-size: 10px; color: #c41e1e; letter-spacing: 1px;
-    margin-left: 6px; font-weight: 600;
-  }
-
-  /* BUTTONS */
   .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    gap: 8px; border: none; border-radius: 4px;
-    font-size: 16px; font-weight: 700;
-    cursor: pointer; padding: 16px 28px;
-    transition: all 0.2s; width: 100%;
-    letter-spacing: 4px;
+    display:inline-flex; align-items:center; justify-content:center;
+    gap:8px; border:none; border-radius:4px; font-size:16px; font-weight:700;
+    cursor:pointer; padding:16px 28px; transition:all .2s; width:100%; letter-spacing:4px;
   }
-  .btn:active { transform: scale(0.97); }
+  .btn:active { transform:scale(.97); }
   .btn-primary {
-    background: linear-gradient(135deg, #2d0000, #5c0000, #8B0000);
-    color: #e0d0d0; font-size: 18px;
-    border: 1px solid #6B2020;
-    box-shadow: 0 0 20px rgba(150,0,0,0.2);
+    background:linear-gradient(135deg,#2d0000,#5c0000,#8B0000); color:#e0d0d0; font-size:18px;
+    border:1px solid #6B2020; box-shadow:0 0 20px rgba(150,0,0,0.2);
   }
-  .btn-primary:hover {
-    box-shadow: 0 0 35px rgba(200,20,20,0.4), 0 0 60px rgba(100,0,0,0.2);
-    border-color: #a02020;
-  }
-  .btn-primary:disabled {
-    opacity: 0.3; cursor: not-allowed; box-shadow: none;
-  }
-
+  .btn-primary:hover { box-shadow:0 0 35px rgba(200,20,20,0.4),0 0 60px rgba(100,0,0,0.2); border-color:#a02020; }
+  .btn-primary:disabled { opacity:.3; cursor:not-allowed; box-shadow:none; }
   .btn-outline {
-    background: rgba(15,8,10,0.7);
-    color: #a07070; border: 1px solid #3a1818;
-    font-size: 13px; padding: 12px 20px;
-    margin-top: 14px; letter-spacing: 2px;
+    background:rgba(15,8,10,0.7); color:#a07070; border:1px solid #3a1818;
+    font-size:13px; padding:12px 20px; margin-top:14px; letter-spacing:2px;
   }
-  .btn-outline:hover {
-    border-color: #6B2020; color: #c41e1e;
-    box-shadow: 0 0 15px rgba(150,0,0,0.2);
-  }
-
-  /* MISC */
-  .vote-hint {
-    text-align: center; color: #6a5050;
-    font-size: 13px; margin-bottom: 16px; letter-spacing: 2px;
-  }
+  .btn-outline:hover { border-color:#6B2020; color:#c41e1e; box-shadow:0 0 15px rgba(150,0,0,0.2); }
+  .vote-hint { text-align:center; color:#6a5050; font-size:13px; margin-bottom:16px; letter-spacing:2px; }
 
   .toast {
-    position: fixed; bottom: 30px; left: 50%;
-    transform: translateX(-50%);
-    background: #1a0505; color: #d4c5c5;
-    border: 1px solid #4a1010;
-    padding: 14px 28px; font-size: 14px; font-weight: 600;
-    z-index: 100; opacity: 0; pointer-events: none;
-    transition: opacity 0.3s; letter-spacing: 2px;
-    box-shadow: 0 0 20px rgba(100,0,0,0.3);
+    position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+    background:#1a0505; color:#d4c5c5; border:1px solid #4a1010;
+    padding:14px 28px; font-size:14px; font-weight:600;
+    z-index:100; opacity:0; pointer-events:none; transition:opacity .3s;
+    letter-spacing:2px; box-shadow:0 0 20px rgba(100,0,0,0.3);
   }
-  .toast.show { opacity: 1; }
+  .toast.show { opacity:1; }
 
-  .reset-link {
-    display: block; text-align: center; margin-top: 24px;
-    font-size: 11px; color: rgba(120,80,80,0.5);
-    cursor: pointer; letter-spacing: 2px;
-    transition: color 0.2s;
-  }
-  .reset-link:hover { color: rgba(200,100,100,0.8); }
-
-  @media (max-width: 520px) {
-    .hero h1 { font-size: 28px; letter-spacing: 4px; }
-    .hero .subtitle { font-size: 12px; }
-    .options-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-    .opt-cover, .opt-cover-placeholder { height: 120px; }
-    .opt-body { padding: 8px 8px 12px; }
-    .opt-name { font-size: 14px; }
-    .main-card { padding: 16px 10px; }
-    .btn { font-size: 14px; padding: 14px 20px; letter-spacing: 2px; }
+  @media(max-width:520px) {
+    .hero h1{font-size:28px;letter-spacing:4px}
+    .hero .subtitle{font-size:12px}
+    .options-grid{grid-template-columns:1fr 1fr;gap:8px}
+    .opt-cover,.opt-cover-placeholder{height:120px}
+    .opt-body{padding:8px 8px 12px}.opt-name{font-size:14px}
+    .main-card{padding:16px 10px}
+    .btn{font-size:14px;padding:14px 20px;letter-spacing:2px}
   }
 </style>
 </head>
@@ -294,7 +154,9 @@
   var app = document.getElementById('app');
   var toastEl = document.getElementById('toast');
 
-  var POLL_ID = 'wutong-horror';
+  var BIN_ID = '6a5ca0a2f5f4af5e29a36ebd';
+  var API_KEY = '$2a$10$8eH3PaSxV1sxlgn02L5I6u76LgNlb4bc1gYxoyvfGL8Z/EEdaB7WS';
+  var API_URL = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
 
   var CANDIDATES = [
     { name: '高山', img: 'images/gaoshan.jpg',  tag: '乐子' },
@@ -307,241 +169,167 @@
     { name: '家人', img: 'images/jiaren.jpg',   tag: '乐子' }
   ];
 
-  // STORAGE
-  function loadPolls() {
-    try { return JSON.parse(localStorage.getItem('polls') || '{}'); }
-    catch { return {}; }
-  }
-  function savePolls(polls) { localStorage.setItem('polls', JSON.stringify(polls)); }
+  var pollData = null;
 
-  function ensurePoll() {
-    var polls = loadPolls();
-    if (!polls[POLL_ID]) {
-      var options = [];
-      for (var i = 0; i < CANDIDATES.length; i++) {
-        options.push({
-          id: 'opt-' + i,
-          text: CANDIDATES[i].name,
-          img: CANDIDATES[i].img,
-          tag: CANDIDATES[i].tag,
-          votes: 0
-        });
-      }
-      polls[POLL_ID] = {
-        id: POLL_ID,
-        title: '谁是深圳最恐怖的人',
-        options: options,
-        createdAt: new Date().toISOString(),
-        totalVotes: 0
-      };
-      savePolls(polls);
-    } else {
-      for (var j = 0; j < polls[POLL_ID].options.length; j++) {
-        if (!polls[POLL_ID].options[j].img && CANDIDATES[j]) {
-          polls[POLL_ID].options[j].img = CANDIDATES[j].img;
-        }
-        if (!polls[POLL_ID].options[j].tag && CANDIDATES[j]) {
-          polls[POLL_ID].options[j].tag = CANDIDATES[j].tag;
-        }
-      }
-      savePolls(polls);
+  function seedPoll() {
+    var opts = [];
+    for (var i = 0; i < CANDIDATES.length; i++) {
+      opts.push({ id: 'opt-' + i, text: CANDIDATES[i].name, img: CANDIDATES[i].img, tag: CANDIDATES[i].tag, votes: 0 });
     }
-    return polls[POLL_ID];
+    return { id: 'wutong-horror', title: '谁是深圳最恐怖的人', options: opts, totalVotes: 0 };
   }
 
-  // TOAST
+  function apiGet(cb) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', API_URL + '/latest', true);
+    xhr.setRequestHeader('X-Master-Key', API_KEY);
+    xhr.onload = function() {
+      if (xhr.status === 200) { try { var d = JSON.parse(xhr.responseText); cb(null, d.record); } catch(e) { cb(e); } }
+      else if (xhr.status === 404) { cb(null, null); }
+      else { cb(new Error('GET ' + xhr.status)); }
+    };
+    xhr.onerror = function() { cb(new Error('NET')); };
+    xhr.send();
+  }
+
+  function apiPut(data, cb) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('PUT', API_URL, true);
+    xhr.setRequestHeader('X-Master-Key', API_KEY);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.setRequestHeader('X-Bin-Versioning', 'false');
+    xhr.onload = function() {
+      if (xhr.status === 200) { try { var d = JSON.parse(xhr.responseText); cb(null, d.record); } catch(e) { cb(e); } }
+      else { cb(new Error('PUT ' + xhr.status)); }
+    };
+    xhr.onerror = function() { cb(new Error('NET')); };
+    xhr.send(JSON.stringify(data));
+  }
+
+  function fetchPoll(cb) {
+    apiGet(function(err, data) {
+      if (!err && data && data.options && data.options.length > 0) { pollData = data; cb(); }
+      else { pollData = seedPoll(); apiPut(pollData, function() { cb(); }); }
+    });
+  }
+
+  function saveVote(optionId, cb) {
+    apiGet(function(err, data) {
+      var poll = (!err && data && data.options) ? data : seedPoll();
+      for (var i = 0; i < poll.options.length; i++) {
+        if (poll.options[i].id === optionId) { poll.options[i].votes = (poll.options[i].votes || 0) + 1; break; }
+      }
+      poll.totalVotes = (poll.totalVotes || 0) + 1;
+      apiPut(poll, function(putErr, saved) {
+        if (!putErr && saved) { pollData = saved; cb(true); } else { cb(false); }
+      });
+    });
+  }
+
   var toastTimer;
   function showToast(msg) {
     clearTimeout(toastTimer);
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
+    toastEl.textContent = msg; toastEl.classList.add('show');
     toastTimer = setTimeout(function() { toastEl.classList.remove('show'); }, 2200);
   }
-
   function escHtml(str) {
     var div = document.createElement('div');
     div.appendChild(document.createTextNode(str));
     return div.innerHTML;
   }
 
-  // ═══════════════════════════════════════════
-  //  RENDER — 每人一张卡片：封面 + 名字 + 进度条 + 可选
-  // ═══════════════════════════════════════════
   function render() {
-    var poll = ensurePoll();
-
-    var actualTotal = 0;
+    var poll = pollData || seedPoll();
+    var actualTotal = 0, maxVotes = 0;
     for (var i = 0; i < poll.options.length; i++) {
       actualTotal += poll.options[i].votes || 0;
-    }
-
-    // Find leader
-    var maxVotes = 0;
-    for (var i = 0; i < poll.options.length; i++) {
       if (poll.options[i].votes > maxVotes) maxVotes = poll.options[i].votes;
     }
 
-    var html = '';
-
-    // ── HERO ──
-    html += ''
+    var html = ''
       + '<div class="hero">'
       +   '<div class="badge">☠ 深圳梧桐山 · 恐怖降临 ☠</div>'
       +   '<h1>谁是深圳<br>最恐怖的人</h1>'
       +   '<p class="subtitle">—— 投出你颤抖的一票，选出梧桐山至暗之王 ——</p>'
-      + '</div>';
+      + '</div>'
+      + '<div class="main-card">';
 
-    html += '<div class="main-card">';
-
-    // ── 统计行 ──
     if (actualTotal > 0) {
-      html += ''
-        + '<div class="stats-row">'
-        +   '<span class="total">🩸 <strong>' + actualTotal + '</strong> 个灵魂献上恐惧</span>'
-        +   '<span style="color:#6a5050;font-size:12px">点击卡片投票 · 可反复投</span>'
-        + '</div>';
+      html += '<div class="stats-row"><span class="total">🩸 <strong>' + actualTotal + '</strong> 个灵魂献上恐惧</span><span style="color:#6a5050;font-size:12px">点击卡片投票 · 可反复投</span></div>';
     }
 
-    // ── 8 人卡片网格 — 每人只有一张 ──
-    html += '<p class="vote-hint">⚠ 选择你最恐惧的存在，提交投票 ⚠</p>';
-    html += '<form id="voteForm">';
-    html += '<div class="options-grid">';
+    html += '<p class="vote-hint">⚠ 选择你最恐惧的存在 ⚠</p>';
+    html += '<form id="voteForm"><div class="options-grid">';
     for (var i = 0; i < poll.options.length; i++) {
-      var opt = poll.options[i];
-      var imgPath = opt.img || '';
-      var votes = opt.votes || 0;
+      var opt = poll.options[i], votes = opt.votes || 0;
       var pct = actualTotal > 0 ? Math.round(votes / actualTotal * 100) : 0;
       var barWidth = maxVotes > 0 ? Math.round(votes / maxVotes * 100) : 0;
       var isLeader = votes > 0 && votes === maxVotes && maxVotes > 0;
 
-      html += ''
-        + '<label class="option-card" data-opt="' + opt.id + '">'
-        +   '<input type="radio" name="vote" value="' + opt.id + '">'
-        // 封面图
-        +   '<div class="opt-cover-wrapper">'
-        +     '<img class="opt-cover" src="' + imgPath + '"'
-        +       ' alt="' + escHtml(opt.text) + '" loading="lazy"'
-        +       ' onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">'
-        +     '<div class="opt-cover-placeholder" style="display:none">💀</div>'
-        +   '</div>'
-        // 名字 + 头衔 + 进度条
-        +   '<div class="opt-body">'
-        +     '<span class="opt-name" style="text-align:center">'
-        +       (isLeader ? '💀 ' : '') + escHtml(opt.text) + (isLeader ? ' 💀' : '')
-        +     '</span>'
-        +     '<div style="text-align:center">'
-        +       '<span class="opt-tag">' + escHtml(opt.tag || '') + '</span>'
-        +       (isLeader ? '<span class="leader-badge-inline">至暗之王</span>' : '')
-        +     '</div>'
-        // 进度条（有票数就显示）
-        +     (actualTotal > 0 ? ''
-        +       '<div class="progress-wrap">'
-        +         '<div class="progress-bar-bg">'
-        +           '<div class="progress-bar-fill" style="width:' + barWidth + '%"></div>'
-        +         '</div>'
-        +         '<div class="vote-count"><strong>' + votes + '</strong> 票 · ' + pct + '%</div>'
-        +       '</div>'
-        : '')
-        +   '</div>'
+      html += '<label class="option-card" data-opt="' + opt.id + '">'
+        + '<input type="radio" name="vote" value="' + opt.id + '">'
+        + '<div class="opt-cover-wrapper">'
+        +   '<img class="opt-cover" src="' + (opt.img || '') + '" alt="' + escHtml(opt.text) + '" loading="lazy"'
+        +     ' onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">'
+        +   '<div class="opt-cover-placeholder" style="display:none">💀</div>'
+        + '</div>'
+        + '<div class="opt-body">'
+        +   '<span class="opt-name" style="text-align:center">' + (isLeader ? '💀 ' : '') + escHtml(opt.text) + (isLeader ? ' 💀' : '') + '</span>'
+        +   '<div style="text-align:center"><span class="opt-tag">' + escHtml(opt.tag || '') + '</span>' + (isLeader ? '<span class="leader-badge-inline">至暗之王</span>' : '') + '</div>'
+        +   (actualTotal > 0 ? '<div class="progress-wrap"><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + barWidth + '%"></div></div><div class="vote-count"><strong>' + votes + '</strong> 票 · ' + pct + '%</div></div>' : '')
+        + '</div>'
         + '</label>';
     }
     html += '</div>';
-    html += '<button type="submit" class="btn btn-primary" id="voteSubmitBtn" disabled>'
-        +   '🩸 投出这恐怖的一票'
-        + '</button>';
-    html += '</form>';
-
-    // Share
-    html += ''
-      + '<button class="btn btn-outline" onclick="window._sharePoll()">'
-      +   '🕯 召唤更多灵魂来投票'
-      + '</button>';
-
-    html += '</div>'; // .main-card
-
-    html += '<span class="reset-link" onclick="window._resetPoll()">⚰ 重置投票数据</span>';
-
+    html += '<button type="submit" class="btn btn-primary" id="voteSubmitBtn" disabled>🩸 投出这恐怖的一票</button></form>';
+    html += '<button class="btn btn-outline" onclick="window._sharePoll()">🕯 召唤更多灵魂来投票</button>';
+    html += '</div>';
     app.innerHTML = html;
-
-    bindVoteForm(poll);
+    bindVoteForm();
   }
 
-  // ═══════════════════════════════════════════
-  //  VOTE — 无限次投票
-  // ═══════════════════════════════════════════
-  function bindVoteForm(poll) {
+  function bindVoteForm() {
     var radioBtns = document.querySelectorAll('input[name="vote"]');
     var submitBtn = document.getElementById('voteSubmitBtn');
     var selectedOpt = null;
-
     for (var r = 0; r < radioBtns.length; r++) {
       radioBtns[r].addEventListener('change', function() {
-        selectedOpt = this.value;
-        submitBtn.disabled = false;
+        selectedOpt = this.value; submitBtn.disabled = false;
         var cards = document.querySelectorAll('.option-card');
         for (var c = 0; c < cards.length; c++) cards[c].classList.remove('selected');
         this.closest('.option-card').classList.add('selected');
       });
     }
-
     var cards = document.querySelectorAll('.option-card');
     for (var c = 0; c < cards.length; c++) {
       cards[c].addEventListener('click', function(e) {
         if (e.target.tagName === 'INPUT') return;
         var radio = this.querySelector('input[type="radio"]');
-        radio.checked = true;
-        radio.dispatchEvent(new Event('change'));
+        radio.checked = true; radio.dispatchEvent(new Event('change'));
       });
     }
-
     document.getElementById('voteForm').addEventListener('submit', function(e) {
       e.preventDefault();
       if (!selectedOpt) return;
-      var polls = loadPolls();
-      var p = polls[POLL_ID];
-      if (!p) return;
-      for (var i = 0; i < p.options.length; i++) {
-        if (p.options[i].id === selectedOpt) {
-          p.options[i].votes = (p.options[i].votes || 0) + 1;
-          break;
-        }
-      }
-      p.totalVotes = (p.totalVotes || 0) + 1;
-      savePolls(polls);
-      showToast('🩸 你的恐惧已被记录……');
-      render();
+      submitBtn.disabled = true; submitBtn.textContent = '🩸 云端同步中...';
+      saveVote(selectedOpt, function(success) {
+        if (success) { showToast('🩸 恐惧已记入云端！'); render(); }
+        else { showToast('⚠ 网络错误，请重试'); submitBtn.disabled = false; submitBtn.textContent = '🩸 投出这恐怖的一票'; }
+      });
     });
   }
 
-  // ═══════════════════════════════════════════
-  //  SHARE & RESET
-  // ═══════════════════════════════════════════
   window._sharePoll = function() {
-    var url = window.location.href.split('?')[0];
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(function() {
-        showToast('🕯 链接已复制……散播恐惧吧');
-      });
-    } else {
-      var ta = document.createElement('textarea');
-      ta.value = url;
-      ta.style.cssText = 'position:fixed;left:-9999px;';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('🕯 链接已复制……散播恐惧吧');
-    }
+    var url = 'https://clarencecai0112.github.io/terror-vote/';
+    if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function() { showToast('🕯 链接已复制！'); }); }
+    else { var ta = document.createElement('textarea'); ta.value = url; ta.style.cssText = 'position:fixed;left:-9999px;'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('🕯 链接已复制！'); }
   };
 
-  window._resetPoll = function() {
-    if (!confirm('⚰ 确定要清空所有投票数据吗？\n\n所有恐惧将被抹去……')) return;
-    localStorage.removeItem('polls');
-    showToast('⚰ 一切归于虚无……');
-    render();
-  };
-
-  render();
+  function boot() {
+    app.innerHTML = '<div class="main-card" style="text-align:center;padding:80px 20px"><p style="color:#8a7070;font-size:16px;letter-spacing:2px">🩸 正在从云端加载...</p></div>';
+    fetchPoll(function() { render(); });
+  }
+  boot();
 })();
 </script>
 </body>
