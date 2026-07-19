@@ -103,6 +103,9 @@
   .progress-bar-fill { height:100%; border-radius:4px; transition:width .6s ease; background:linear-gradient(90deg,#5c0000,#a01010); }
   .vote-count { font-size:12px; color:#8a7070; text-align:right; }
   .vote-count strong { color:#d4c5c5; }
+  .sync-dot { display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;vertical-align:middle; }
+  .sync-dot.ok { background:#10b981; } .sync-dot.syncing { background:#f59e0b; animation:pulse .8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
 
   .btn {
     display:inline-flex; align-items:center; justify-content:center;
@@ -153,8 +156,6 @@
   var app = document.getElementById('app');
   var toastEl = document.getElementById('toast');
 
-  // 8 人 — 不做任何网络请求，直接渲染
-  var VOTES = [0,0,0,0,0,0,0,0];
   var PEOPLE = [
     { name:'高山', img:'images/gaoshan.jpg', tag:'乐子' },
     { name:'才抗', img:'images/caikang.jpg', tag:'最强大最无敌最恐怖' },
@@ -166,9 +167,13 @@
     { name:'家人', img:'images/jiaren.jpg',  tag:'乐子' }
   ];
 
-  // 从 localStorage 加载
-  try { var saved = JSON.parse(localStorage.getItem('wt_votes') || '[0,0,0,0,0,0,0,0]'); for(var i=0;i<8;i++) VOTES[i]=saved[i]||0; } catch(e){}
-  function save() { localStorage.setItem('wt_votes', JSON.stringify(VOTES)); }
+  // 云端票数 — 全局共享
+  var VOTES = [0,0,0,0,0,0,0,0];
+  var BIN_ID = '6a5ca0a2f5f4af5e29a36ebd';
+  var BIN_URL = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
+  var BIN_KEY = '$2a$10$8eH3PaSxV1sxlgn02L5I6u76LgNlb4bc1gYxoyvfGL8Z/EEdaB7WS';
+  var loading = true;
+  var voting = false;
 
   function showToast(msg) {
     clearTimeout(showToast._t);
@@ -177,9 +182,57 @@
   }
   function h(s) { var d=document.createElement('div'); d.appendChild(document.createTextNode(s)); return d.innerHTML; }
 
+  function cloudGet(cb) {
+    var x = new XMLHttpRequest();
+    x.open('GET', BIN_URL + '/latest?' + Date.now());
+    x.setRequestHeader('X-Master-Key', BIN_KEY);
+    x.timeout = 8000;
+    x.onload = function() {
+      if (x.status === 200) {
+        try { var d = JSON.parse(x.responseText); cb(null, d.record); } catch(e) { cb(e); }
+      } else { cb('http:' + x.status); }
+    };
+    x.onerror = function() { cb('net'); };
+    x.ontimeout = function() { cb('timeout'); };
+    x.send();
+  }
+
+  function cloudPut(data, cb) {
+    var x = new XMLHttpRequest();
+    x.open('PUT', BIN_URL);
+    x.setRequestHeader('X-Master-Key', BIN_KEY);
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.setRequestHeader('X-Bin-Versioning', 'false');
+    x.timeout = 8000;
+    x.onload = function() {
+      if (x.status === 200) { cb(null); } else { cb('http:' + x.status); }
+    };
+    x.onerror = function() { cb('net'); };
+    x.ontimeout = function() { cb('timeout'); };
+    x.send(JSON.stringify(data));
+  }
+
+  // 从云端拉数据（仅在页面加载和投票时调用）
+  function pullFromCloud(cb) {
+    cloudGet(function(err, rec) {
+      if (!err && rec && rec.votes) {
+        for (var i=0;i<8;i++) VOTES[i] = (rec.votes[i] || 0);
+      }
+      loading = false;
+      if (cb) cb(!err);
+    });
+  }
+
+  function pushToCloud(cb) {
+    cloudPut({ votes: VOTES, t: Date.now() }, cb || function(){});
+  }
+
+  // ═══════════════════════════════════════════
+  //  RENDER — 加载本地数据立刻显示
+  // ═══════════════════════════════════════════
   function render() {
     var total = 0, max = 0;
-    for (var i=0;i<8;i++) { total+=VOTES[i]; if(VOTES[i]>max) max=VOTES[i]; }
+    for (var i=0;i<8;i++) { total += VOTES[i]; if (VOTES[i] > max) max = VOTES[i]; }
 
     var html = ''
       +'<div class="hero">'
@@ -189,15 +242,18 @@
       +'</div>'
       +'<div class="main-card">';
 
-    if(total>0) {
-      html += '<div class="stats-row"><span class="total">🩸 <strong>'+total+'</strong> 份恐惧</span></div>';
+    if (total > 0) {
+      html += '<div class="stats-row">'
+        +'<span class="total">🩸 <strong>'+total+'</strong> 份恐惧</span>'
+        +(loading?'<span style="color:#6a5050;font-size:11px">云端加载中...</span>':'')
+        +'</div>';
     }
 
     html += '<p class="vote-hint">⚠ 选择你最恐惧的存在 ⚠</p>';
     html += '<form id="vf"><div class="options-grid">';
 
-    for(var i=0;i<8;i++) {
-      var p=PEOPLE[i], v=VOTES[i];
+    for (var i=0;i<8;i++) {
+      var p = PEOPLE[i], v = VOTES[i];
       var pct = total>0 ? Math.round(v/total*100) : 0;
       var bw = max>0 ? Math.round(v/max*100) : 0;
       var leader = v>0 && v===max && max>0;
@@ -212,9 +268,11 @@
         +'</div>'
         +'<div class="opt-body">'
         +'<span class="opt-name" style="text-align:center">'+(leader?'💀 ':'')+h(p.name)+(leader?' 💀':'')+'</span>'
-        +'<div style="text-align:center"><span class="opt-tag">'+h(p.tag)+'</span>'+(leader?'<span class="leader-badge-inline">至暗之王</span>':'')+'</div>'
-        +(total>0?'<div class="progress-wrap"><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:'+bw+'%"></div></div><div class="vote-count"><strong>'+v+'</strong> 票 · '+pct+'%</div></div>':'')
-        +'</div></label>';
+        +'<div style="text-align:center"><span class="opt-tag">'+h(p.tag)+'</span>'
+        +(leader?'<span class="leader-badge-inline">至暗之王</span>':'')+'</div>'
+        +(total>0 ? '<div class="progress-wrap"><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:'+bw+'%"></div></div><div class="vote-count"><strong>'+v+'</strong> 票 · '+pct+'%</div></div>' : '')
+        +'</div>'
+        +'</label>';
     }
 
     html += '</div><button type="submit" class="btn btn-primary" id="vbtn" disabled>🩸 投出这恐怖的一票</button></form>';
@@ -222,34 +280,54 @@
     html += '</div>';
 
     app.innerHTML = html;
+    bindForm();
+  }
 
-    // bind
+  function bindForm() {
     var sel = null, btn = document.getElementById('vbtn');
-    document.querySelectorAll('input[name="vote"]').forEach(function(r){
-      r.addEventListener('change', function() { sel=+this.value; btn.disabled=false;
-        document.querySelectorAll('.option-card').forEach(function(c){c.classList.remove('selected')});
+    document.querySelectorAll('input[name="vote"]').forEach(function(r) {
+      r.addEventListener('change', function() {
+        sel = +this.value; btn.disabled = false;
+        document.querySelectorAll('.option-card').forEach(function(c) { c.classList.remove('selected'); });
         this.closest('.option-card').classList.add('selected');
       });
     });
-    document.querySelectorAll('.option-card').forEach(function(c){
-      c.addEventListener('click', function(e) { if(e.target.tagName==='INPUT')return; this.querySelector('input[type=radio]').click(); });
+    document.querySelectorAll('.option-card').forEach(function(c) {
+      c.addEventListener('click', function(e) {
+        if (e.target.tagName === 'INPUT') return;
+        this.querySelector('input[type=radio]').click();
+      });
     });
     document.getElementById('vf').addEventListener('submit', function(e) {
       e.preventDefault();
-      if(sel===null) return;
-      VOTES[sel]++; save();
-      showToast('🩸 恐惧已记录！');
-      render();
+      if (sel === null || voting) return;
+      voting = true;
+      var btn = document.getElementById('vbtn');
+      btn.disabled = true;
+      btn.textContent = '🩸 云端同步中...';
+
+      // 先从云端拉最新，加上这一票，再推回去
+      pullFromCloud(function(ok) {
+        VOTES[sel]++;
+        pushToCloud(function() {
+          voting = false;
+          loading = false;
+          showToast('🩸 恐惧已记入云端！');
+          render();
+        });
+      });
     });
   }
 
   window._share = function() {
     var url = 'https://clarencecai0112.github.io/terror-vote/';
-    if(navigator.clipboard) { navigator.clipboard.writeText(url).then(function(){showToast('🕯 链接已复制！')}); }
-    else { var t=document.createElement('textarea');t.value=url;t.style.cssText='position:fixed;left:-9999px';document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);showToast('🕯 链接已复制！'); }
+    if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function() { showToast('🕯 链接已复制！'); }); }
+    else { var t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); showToast('🕯 链接已复制！'); }
   };
 
+  // 立刻显示 8 人，同时后台拉云端数据
   render();
+  pullFromCloud(function() { render(); });
 })();
 </script>
 </body>
